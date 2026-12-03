@@ -72,19 +72,19 @@ await client.transcribe("meeting.mp3", {
 | `speakerLabels` | `boolean` (diarization, +$0.02/hr) | `false` |
 | `diarize` | `boolean` (alias for `speakerLabels`) | — |
 | `summarize` | `boolean` (`result.summary`, +$0.02/hr) | `false` |
-| `filterProfanity` | `boolean` (`s***`, +$0.01/hr) | `false` |
+| `filterProfanity` | `boolean` (`s***`, free) | `false` |
 | `paragraphs` | `boolean` (`result.paragraphs`, free) | `false` |
 | `autoChapters` | `boolean` (`result.chapters`: headline + gist sections covering the whole recording; billed with `summarize`, +$0.02/hr once) | `false` |
 | `knownSpeakers` | `string[]`, e.g. `["Agent", "Customer"]` (speaker identification: `result.speakerNames` maps each speaker to one of them, or leaves it unnamed; needs `speakerLabels`, +$0.02/hr) | `undefined` |
-| `redactPii` | `boolean` (names, organisations, places, addresses, dates, account / card / phone / SSN / IP numbers replaced by `[PERSON_NAME]`-style labels, +$0.08/hr) | `false` |
+| `redactPii` | `boolean` (names, organisations, places, addresses, dates, account / card / phone / SSN / IP numbers replaced by `[PERSON_NAME]`-style labels, +$0.04/hr) | `false` |
 | `redactPiiPolicies` | `string[]` (narrow `redactPii` to these types; `PII_POLICIES` lists them) | all |
 | `redactPiiSub` | `"entity_name" \| "hash"` (`[PERSON_NAME]` or `####`) | `"entity_name"` |
-| `entityDetection` | `boolean` (`result.entities`: the same types, typed and timed, +$0.08/hr) | `false` |
+| `entityDetection` | `boolean` (`result.entities`: the same types, typed and timed, +$0.04/hr) | `false` |
 | `verbatim` | `boolean` (keep fillers and false starts) | server default |
 | `extra` | `Record<string, unknown>` (any other API option, as named in the API) | `undefined` |
 | `nltk` | `boolean` (punctuation & capitalization) | `true` |
 | `tier` | `"standard"` | `"standard"` — the only tier currently available |
-| `customVocabulary` | `string[]` (keyterms, +$0.05/hr) | `undefined` |
+| `customVocabulary` | `string[]` (keyterms, +$0.02/hr) | `undefined` |
 | `language` | `string` (ISO 639-1, e.g. `"en"`) | `undefined` — auto-detect |
 | `onProgress` | `(event: ProgressEvent) => void` | `undefined` |
 | `onUploadProgress` | `(event: ProgressEvent) => void` | `undefined` |
@@ -173,7 +173,7 @@ before the automatic purge.
 
 ## Real-time streaming
 
-Real-time transcription over WebSocket, $0.15 per session hour (early access). Audio is PCM16
+Real-time transcription over WebSocket, $0.15 per session hour. Audio is PCM16
 mono 16 kHz. On Node 18/20 install `ws`; Node 22+ works as is.
 
 ```ts
@@ -209,10 +209,10 @@ console.log(result.text);
 - `for await (const e of session)` reads the same events as `onEvent`.
 - `turnDetection: { threshold: 0.5, max_silence_ms: 800 }` tunes when a turn ends;
   `session.endTurn()` ends one now (push-to-talk).
-- **PII redaction** (+$0.12 per session hour): `redactPii: true` redacts finals before they reach
+- **PII redaction** (+$0.06 per session hour): `redactPii: true` redacts finals before they reach
   you (`redactPiiPolicies` / `redactPiiSub` as in batch). Partials are not sent while it is on,
   unless `includePartials: true`, in which case they arrive unredacted.
-- **Voice focus** (+$0.10 per session hour): lock the stream to one enrolled voice, so other
+- **Voice focus** (+$0.05 per session hour): lock the stream to one enrolled voice, so other
   people and background voices are left out. Enrol once with `captureVoiceprint: true`: the
   result carries `result.voiceprint` and `result.voiceprintQuality` (capture again until `ok`).
   Then pass `voiceprint` (and optionally `speakerPolicy: "strict"`). A `voice_focus` event
