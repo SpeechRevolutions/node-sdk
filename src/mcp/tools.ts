@@ -6,7 +6,7 @@
  * failure here is a model picking the synchronous path for a two-hour recording and blocking
  * the conversation until it times out.
  *
- * Every tool returns text. Transcripts come back as readable prose with speaker labels rather
+ * Every tool returns text. Transcripts come back as readable prose (with speaker labels when they were requested) rather
  * than the raw JSON payload: the caller is a language model, and handing it 40,000 words of
  * word-level JSON burns the context it needs to actually answer the question. The structured
  * detail stays one `get_transcript` call away with `format: "json"`.
@@ -46,7 +46,7 @@ const TRANSCRIPTION_PROPERTIES = {
     type: "array",
     items: { type: "string" },
     description:
-      "Names, jargon or product terms that appear in the audio. Use it for words a general model would get wrong — surnames, drug names, internal codenames.",
+      "Names, jargon or product terms that appear in the audio. Use it for words a general model would get wrong — surnames, drug names, internal codenames. A paid add-on (+$0.02 per audio hour).",
   },
   language: {
     type: "string",
@@ -115,10 +115,10 @@ export function buildTools(client: SpeechRevolutionsClient): ToolDefinition[] {
     {
       name: "transcribe_audio",
       description:
-        "Transcribe a local audio or video file, or a public URL, and return the text with speaker labels. " +
+        "Transcribe a local audio or video file, or a public URL, and return the text (with speaker labels when speaker_labels is set). " +
         "Waits for the result, so use it for short recordings — anything under about half an hour. " +
         "For longer files call submit_transcription_job instead and collect the result later; this tool " +
-        "will redirect you there rather than hold the conversation open. Costs $0.003 per minute of audio.",
+        "will redirect you there rather than hold the conversation open. Costs $0.09 per audio hour ($0.0015 per minute), plus any add-on turned on.",
       inputSchema: {
         type: "object",
         properties: {
@@ -165,7 +165,7 @@ export function buildTools(client: SpeechRevolutionsClient): ToolDefinition[] {
       description:
         "Start transcribing a long recording and return a job id immediately, without waiting. " +
         "Use this for anything over about half an hour, and for batches. Poll check_job for progress, " +
-        "then get_transcript once it reports completed. Costs $0.003 per minute of audio, billed when " +
+        "then get_transcript once it reports completed. Costs $0.09 per audio hour ($0.0015 per minute), plus any add-on turned on, billed when " +
         "the job finishes.",
       inputSchema: {
         type: "object",
@@ -184,7 +184,7 @@ export function buildTools(client: SpeechRevolutionsClient): ToolDefinition[] {
         const jobId = await client.submit(audio, transcriptionOptions(args));
         return text(
           `Submitted. Job id: ${jobId}\n\n` +
-            `Transcription typically takes about 48 seconds per hour of audio. Call check_job with this ` +
+            `Long recordings are processed in parallel, so the wait is far shorter than the audio. Call check_job with this ` +
             `id to see progress, then get_transcript once it reports completed.`,
         );
       },
@@ -221,7 +221,7 @@ export function buildTools(client: SpeechRevolutionsClient): ToolDefinition[] {
     {
       name: "get_transcript",
       description:
-        "Fetch the transcript of a completed job. Returns readable text with speaker labels by default; " +
+        "Fetch the transcript of a completed job. Returns readable text by default, with speaker labels when the job was submitted with speaker_labels; " +
         "ask for format \"json\" only when word-level timestamps or confidences are actually needed, since " +
         "that payload is far larger.",
       inputSchema: {

@@ -1,4 +1,5 @@
 export type OutputType = "txt" | "json" | "srt" | "vtt" | "docx" | "pdf";
+/** `"standard"` is the only tier currently available; `"economy"` was retired on 2026-11-28 and is kept in the type for older callers. */
 export type ProcessingTier = "standard" | "economy";
 
 /** Types `redactPiiPolicies` accepts (the server's list; the default is all of them). */
@@ -41,7 +42,7 @@ export interface TranscribeOptions {
   callbackUrl?: string;
   /** Add-on: a summary (`transcript.summary`). +$0.02 per audio hour. */
   summarize?: boolean;
-  /** Add-on: strong profanity masked ("s***") in every output format. +$0.01 per audio hour. */
+  /** Add-on: strong profanity masked ("s***") in every output format. Free. */
   filterProfanity?: boolean;
   /** Speaker-aware paragraphs in the JSON output (`transcript.paragraphs`). Free. */
   paragraphs?: boolean;
@@ -58,14 +59,14 @@ export interface TranscribeOptions {
   knownSpeakers?: string[];
   /**
    * PII redaction in every output format: names, organisations, places, addresses, dates,
-   * account / card / phone / SSN / IP numbers. +$0.08 per audio hour.
+   * account / card / phone / SSN / IP numbers. +$0.04 per audio hour.
    */
   redactPii?: boolean;
   /** Narrow `redactPii` to these types (default all; see {@link PII_POLICIES}). Sent only with `redactPii`. */
   redactPiiPolicies?: (PiiPolicy | string)[];
   /** `"entity_name"` (`[PERSON_NAME]`, the default) or `"hash"` (`####`). Sent only with `redactPii`. */
   redactPiiSub?: "entity_name" | "hash";
-  /** Entity detection (`transcript.entities`): the same types, typed and timed. +$0.08 per audio hour. */
+  /** Entity detection (`transcript.entities`): the same types, typed and timed. +$0.04 per audio hour. */
   entityDetection?: boolean;
   /** Keep (true) or drop (false) fillers and false starts. Omit for the server default. */
   verbatim?: boolean;

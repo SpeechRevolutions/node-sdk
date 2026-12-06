@@ -103,7 +103,7 @@ export interface StreamOptions {
   /** `{ threshold: 0.05–0.99, max_silence_ms: 300–5000 }`: when a turn ends. */
   turnDetection?: { threshold?: number; max_silence_ms?: number };
   /**
-   * PII redaction (+$0.12 per session hour): finals are redacted before they reach you. Partials
+   * PII redaction (+$0.06 per session hour): finals are redacted before they reach you. Partials
    * are not sent while it is on, unless `includePartials` is set (they then arrive unredacted).
    */
   redactPii?: boolean;
@@ -114,7 +114,7 @@ export interface StreamOptions {
   /** With `redactPii`: send partials anyway (unredacted). */
   includePartials?: boolean;
   /**
-   * Voice focus (+$0.10 per session hour, billed only while a `voice_focus` event says `active`):
+   * Voice focus (+$0.05 per session hour, billed only while a `voice_focus` event says `active`):
    * lock the stream to this enrolled voice (a `voiceprint` from an earlier `captureVoiceprint`
    * session's result), so other people and background voices are left out.
    */

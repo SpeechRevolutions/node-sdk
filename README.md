@@ -320,7 +320,7 @@ you writing the call. Add it to any MCP client:
 Five tools: `transcribe_audio` (short files, waits for the result), `submit_transcription_job`
 (long files, returns a job id), `check_job`, `get_transcript` and `list_jobs`.
 
-Transcripts come back as readable text with speaker labels rather than raw JSON — the caller
+Transcripts come back as readable text (with speaker labels when `speaker_labels` was requested) rather than raw JSON — the caller
 is a language model, and word-level JSON for a long recording spends the context it needs to
 answer the question. Ask `get_transcript` for `format: "json"` when you actually want the
 timings, or `"srt"` / `"vtt"` for subtitles (phrase-length cues, at most two lines of 42
