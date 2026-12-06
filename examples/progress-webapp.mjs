@@ -61,6 +61,13 @@ const result = await client.transcribe("audio.mp3", {
 });
 store.done();
 clearInterval(timer);
+// The timer is stopped before it can see "done", so print the final snapshot here.
+// A short file finishes before any intermediate event arrives: expect just
+// upload -> done for it, and a moving transcribe percentage for a long one.
+{
+  const { phase, percent } = store.snapshot();
+  console.log(`  [${phase.padStart(10)}] ${percent.toFixed(1)}%`);
+}
 console.log(`\nDone — ${result.text.length} chars, ${result.utterances.length} utterances`);
 
 // --- Express sketch ---------------------------------------------------------

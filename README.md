@@ -200,7 +200,8 @@ console.log(result.text);
 | `transcription.partial` | `index`, `text`, `stable` (`text.slice(0, stable)` is settled), `audioS` |
 | `final` | `index`, `text`, `start`, `end`, `piiStatus` (with `redactPii`) |
 | `final.revised` | `index`, `text`: a better version of an earlier final |
-| `speech.started` / `turn.ended` | `audioS` / `index`, `start`, `end`, `probability`, `forced` |
+| `speech.started` / `turn.ended` | `audioS` / `index`, `start`, `end`, `probability` (may be `null`), `forced` |
+| `audio.committed` | `raw.through_ms`: audio before this point is safely received (the SDK uses it to trim its replay buffer; you can ignore it) |
 | `language.detected` | `language`, `index` |
 | `voice_focus` | `active`: the stream is locked to the voiceprint |
 | `transcription.done` | `text` |
