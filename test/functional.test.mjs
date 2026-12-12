@@ -20,6 +20,7 @@ import { createHmac } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { startMockApi } from "./mock-server.mjs";
 import { SpeechRevolutions, JobFailedError, AuthenticationError } from "../dist/esm/index.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -31,29 +32,13 @@ const WEBHOOK_SECRET = "whsec_node_functional";
 
 const AVAILABLE = existsSync(MOCK);
 
-/** Boots `mock_api.py` on a free port and waits for it to answer. */
-async function startMock({ port, secret, failAt, streamStatus } = {}) {
-  port = port ?? 8000 + Math.floor(Math.random() * 20000);
-  const args = [MOCK, "--port", String(port), "--api-key", "test-key", "--progress-steps", "2"];
+/** Boots `mock_api.py` on a free port and waits until it listens. */
+async function startMock({ secret, failAt, streamStatus } = {}) {
+  const args = ["--api-key", "test-key", "--progress-steps", "2"];
   if (secret) args.push("--webhook-secret", secret);
   if (failAt) args.push("--fail-at", failAt);
   if (streamStatus) args.push("--stream-status", String(streamStatus));
-  const proc = spawn(PYTHON, args, { stdio: ["ignore", "pipe", "pipe"] });
-
-  const base = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
-    if (proc.exitCode !== null) throw new Error(`mock exited ${proc.exitCode}`);
-    try {
-      // Any answer means the socket is listening.
-      await fetch(`${base}/api/v1/jobs`, { headers: { "X-API-Key": "test-key" } });
-      return { base, proc, port };
-    } catch {
-      await new Promise((r) => setTimeout(r, 150));
-    }
-  }
-  proc.kill();
-  throw new Error("mock never came up");
+  return startMockApi(PYTHON, MOCK, args);
 }
 
 function client(base, opts = {}) {

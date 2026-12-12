@@ -14,30 +14,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { startMockApi } from "./mock-server.mjs";
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.resolve(HERE, "../dist/esm/bin.js");
 const MOCK = process.env.SR_MOCK_API ?? path.resolve(HERE, "../../python-sdk/tests/mock_api.py");
 const PYTHON = process.env.SR_PYTHON ?? "python3";
 const AVAILABLE = existsSync(MOCK);
 
-async function startMock(extra = []) {
-  const port = 8000 + Math.floor(Math.random() * 20000);
-  const proc = spawn(PYTHON, [MOCK, "--port", String(port), "--api-key", "test-key", "--progress-steps", "2", ...extra], {
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  const base = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
-    if (proc.exitCode !== null) throw new Error(`mock exited ${proc.exitCode}`);
-    try {
-      await fetch(`${base}/api/v1/jobs`, { headers: { "X-API-Key": "test-key" } });
-      return { base, proc };
-    } catch {
-      await new Promise((r) => setTimeout(r, 150));
-    }
-  }
-  proc.kill();
-  throw new Error("mock never came up");
+function startMock(extra = []) {
+  return startMockApi(PYTHON, MOCK, ["--api-key", "test-key", "--progress-steps", "2", ...extra]);
 }
 
 /** Runs the bin; resolves to { code, out, err }. `env` replaces the API variables. */
