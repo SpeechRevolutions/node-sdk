@@ -12,6 +12,7 @@ import { parseArgs } from "node:util";
 
 import { SpeechRevolutions } from "./client.js";
 import type { OutputType, TranscribeOptions } from "./types.js";
+import type { Summary } from "./transcript.js";
 import { VERSION } from "./version.js";
 
 export const SANDBOX_URL = "https://test-api.speechrevolutions.com";
@@ -155,6 +156,13 @@ function formatOf(v: Values): OutputType {
   return format as OutputType;
 }
 
+/** The summary (text and key points) above the transcript. */
+function summaryAndText(summary: Summary | undefined, text: string): string {
+  if (!summary) return text;
+  const bullets = summary.bullets.map((b) => `- ${b}`).join("\n");
+  return `Summary\n${summary.text}\n${bullets ? `\n${bullets}\n` : ""}\nTranscript\n${text}`;
+}
+
 /** A docx (zip) or pdf: not something to print to a terminal. */
 function isBinaryDocument(content: Uint8Array): boolean {
   const head = String.fromCharCode(...content.subarray(0, 4));
@@ -178,8 +186,10 @@ async function transcribe(
     throw new UsageError(`--format ${format} is a binary file: add -o FILE`);
   }
 
+  // Plain text has no room for the summary, so a summarised txt job is fetched as JSON and rendered here
+  const withSummary = Boolean(v.summarize) && format === "txt";
   const options: TranscribeOptions = {
-    outputType: format,
+    outputType: withSummary ? "json" : format,
     speakerLabels: Boolean(v.speakers),
     language: v.language as string | undefined,
     customVocabulary: v.vocab
@@ -197,15 +207,21 @@ async function transcribe(
   }
 
   const t = await client.transcribe(source, options);
+  const text = withSummary ? summaryAndText(t.summary, t.text) : t.text;
   if (v.output) {
-    await writeFile(String(v.output), t.content);
+    await writeFile(String(v.output), withSummary ? text : t.content);
     print(`Wrote ${v.output} (job ${t.jobId})`, { job_id: t.jobId, output: v.output });
   } else if (v.json) {
-    // --json always prints the full JSON transcript plus the job id
-    print("", format === "json" && t.raw ? { job_id: t.jobId, ...t.raw } : { job_id: t.jobId, text: t.text });
+    // --json: the whole JSON transcript for -f json, else the job id, the text and any summary
+    print(
+      "",
+      format === "json" && t.raw
+        ? { job_id: t.jobId, ...t.raw }
+        : { job_id: t.jobId, text: t.text, ...(t.summary ? { summary: t.summary } : {}) },
+    );
   } else {
-    io.out(format === "json" ? new TextDecoder().decode(t.content) : t.text);
-    io.out("\n");
+    const shown = format === "json" ? new TextDecoder().decode(t.content) : text;
+    io.out(shown.endsWith("\n") ? shown : `${shown}\n`);
   }
   return 0;
 }

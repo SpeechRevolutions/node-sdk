@@ -308,7 +308,7 @@ The package installs a `speechrevolutions` command.
 ```bash
 export SPEECHREVOLUTIONS_API_KEY=stt_...
 npx speechrevolutions transcribe meeting.mp3 --speakers            # prints the transcript
-npx speechrevolutions transcribe https://example.com/a.mp3 -f srt -o a.srt
+npx speechrevolutions transcribe https://docs.speechrevolutions.com/samples/diamond-necklace.mp3 -f srt -o a.srt
 npx speechrevolutions transcribe call.wav --no-wait               # prints the job id
 npx speechrevolutions jobs list
 npx speechrevolutions jobs get <job-id>

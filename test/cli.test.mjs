@@ -97,3 +97,21 @@ test("--sandbox uses the test API and its public key", async () => {
     else process.env.SPEECHREVOLUTIONS_API_KEY = saved;
   }
 });
+
+test("--summarize on text output fetches JSON and prints the summary above the transcript", async () => {
+  let seen;
+  const r = io({
+    transcribe: async (source, opts) => {
+      seen = opts;
+      return { jobId: "j5", text: "hello world", content: new Uint8Array(), raw: {}, summary: { text: "A greeting.", bullets: ["Says hello"] } };
+    },
+  });
+  assert.equal(await runCli(["transcribe", "a.mp3", "--summarize"], r.io), 0);
+  assert.equal(seen.outputType, "json");
+  assert.equal(seen.summarize, true);
+  assert.equal(r.out.join(""), "Summary\nA greeting.\n\n- Says hello\n\nTranscript\nhello world\n");
+
+  const j = io({ transcribe: async () => ({ jobId: "j6", text: "hi", content: new Uint8Array(), raw: {}, summary: { text: "S", bullets: [] } }) });
+  assert.equal(await runCli(["transcribe", "a.mp3", "--summarize", "--json"], j.io), 0);
+  assert.deepEqual(JSON.parse(j.out.join("")), { job_id: "j6", text: "hi", summary: { text: "S", bullets: [] } });
+});
