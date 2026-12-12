@@ -155,6 +155,12 @@ function formatOf(v: Values): OutputType {
   return format as OutputType;
 }
 
+/** A docx (zip) or pdf: not something to print to a terminal. */
+function isBinaryDocument(content: Uint8Array): boolean {
+  const head = String.fromCharCode(...content.subarray(0, 4));
+  return head.startsWith("PK") || head === "%PDF";
+}
+
 // The client is made only after the arguments check out, so a usage mistake isn't reported as a missing key
 type MakeClient = () => SpeechRevolutions;
 
@@ -250,10 +256,17 @@ async function jobs(
       if (v.output) {
         await writeFile(String(v.output), t.content);
         print(`Wrote ${v.output}`, { job_id: t.jobId, output: v.output });
-      } else if (v.json) {
-        print("", t.raw ? { job_id: t.jobId, ...t.raw } : { job_id: t.jobId, text: t.text });
+        return 0;
+      }
+      // The file is in whatever format the job was submitted with: JSON, plain text, captions, or a document
+      if (isBinaryDocument(t.content)) {
+        throw new UsageError("This job's transcript is a docx or pdf file: add -o FILE");
+      }
+      const text = t.raw ? t.text : new TextDecoder().decode(t.content);
+      if (v.json) {
+        print("", t.raw ? { job_id: t.jobId, ...t.raw } : { job_id: t.jobId, text });
       } else {
-        io.out(`${t.text}\n`);
+        io.out(text.endsWith("\n") ? text : `${text}\n`);
       }
       return 0;
     }
