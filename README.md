@@ -301,6 +301,24 @@ export SPEECHREVOLUTIONS_API_KEY=stt_...
 
 Or `new SpeechRevolutions({ apiKey: "stt_..." })` / `new SpeechRevolutions("stt_...")`.
 
+## Command line
+
+The package installs a `speechrevolutions` command.
+
+```bash
+export SPEECHREVOLUTIONS_API_KEY=stt_...
+npx speechrevolutions transcribe meeting.mp3 --speakers            # prints the transcript
+npx speechrevolutions transcribe https://example.com/a.mp3 -f srt -o a.srt
+npx speechrevolutions transcribe call.wav --no-wait               # prints the job id
+npx speechrevolutions jobs list
+npx speechrevolutions jobs get <job-id>
+npx speechrevolutions jobs transcript <job-id> --json
+```
+
+`--sandbox` runs any command against the sandbox (test mode) with its public key: no account,
+example transcripts. `--json` prints machine-readable output. Exit codes: 0 done, 1 the API or the
+job failed, 2 a usage mistake. `speechrevolutions --help` lists every option.
+
 ## MCP server
 
 The package ships an MCP server, so an assistant can transcribe audio directly instead of
