@@ -1,5 +1,7 @@
 # Speech Revolutions — JavaScript / TypeScript SDK
 
+[![npm](https://img.shields.io/npm/v/speechrevolutions)](https://www.npmjs.com/package/speechrevolutions) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) · [Docs](https://docs.speechrevolutions.com)
+
 Official JS/TS client for the [Speech Revolutions](https://www.speechrevolutions.com) speech-to-text API. Works in Node 18+
 (native `fetch`). Async-first, like Deepgram / ElevenLabs JS.
 
